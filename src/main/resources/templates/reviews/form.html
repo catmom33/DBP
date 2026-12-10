@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('리뷰 작성')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container" style="max-width: 560px;">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h3 class="mb-1">리뷰 작성</h3>
+    <p class="text-muted"
+       th:text="${reservation.spaceName()} + ' · ' + ${#temporals.format(reservation.startTime(), 'yyyy-MM-dd HH:mm')} + ' 이용'">공간 · 일시</p>
+
+    <form th:action="@{/reviews}" method="post">
+        <input type="hidden" name="reservationId" th:value="${reservation.reservationId()}">
+        <div class="mb-3">
+            <label class="form-label">평점</label>
+            <select class="form-select" name="rating" required>
+                <option value="5">★★★★★ (5점)</option>
+                <option value="4">★★★★ (4점)</option>
+                <option value="3">★★★ (3점)</option>
+                <option value="2">★★ (2점)</option>
+                <option value="1">★ (1점)</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">내용</label>
+            <textarea class="form-control" name="content" rows="5" maxlength="1000"></textarea>
+        </div>
+        <button class="btn btn-primary">등록</button>
+        <a class="btn btn-link" th:href="@{/reservations}">취소</a>
+    </form>
+</div>
+</body>
+</html>

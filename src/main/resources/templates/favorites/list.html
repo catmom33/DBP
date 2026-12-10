@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('즐겨찾기')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h3 class="mb-3">즐겨찾기</h3>
+
+    <p class="text-muted" th:if="${#lists.isEmpty(spaces)}">즐겨찾기한 공간이 없습니다.</p>
+
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        <div class="col" th:each="s : ${spaces}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a th:href="@{/spaces/{id}(id=${s.spaceId()})}" th:text="${s.spaceName()}">공간명</a>
+                    </h5>
+                    <p class="card-text mb-1">
+                        <span class="badge bg-secondary" th:text="${s.spaceType()}">유형</span>
+                        <span th:text="${s.region()}">지역</span>
+                    </p>
+                    <p class="card-text">평점 <strong th:text="${#numbers.formatDecimal(s.avgRating(), 1, 2)}">0.00</strong> / 5</p>
+                    <form th:action="@{/favorites/{id}/toggle(id=${s.spaceId()})}" method="post">
+                        <input type="hidden" name="from" value="favorites">
+                        <button class="btn btn-sm btn-outline-warning">★ 즐겨찾기 해제</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

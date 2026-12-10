@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('회원가입')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container" style="max-width: 480px;">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h3 class="mb-3">회원가입</h3>
+    <form th:action="@{/signup}" method="post">
+        <div class="mb-3">
+            <label class="form-label">아이디</label>
+            <input class="form-control" name="memberId" maxlength="30" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">비밀번호</label>
+            <input class="form-control" type="password" name="password" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">닉네임</label>
+            <input class="form-control" name="nickname" maxlength="50" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">이름</label>
+            <input class="form-control" name="name" maxlength="30" required>
+        </div>
+        <div class="row">
+            <div class="col mb-3">
+                <label class="form-label">나이</label>
+                <input class="form-control" type="number" name="age" min="1" max="120">
+            </div>
+            <div class="col mb-3">
+                <label class="form-label">성별</label>
+                <select class="form-select" name="gender">
+                    <option value="">선택 안 함</option>
+                    <option value="남">남</option>
+                    <option value="여">여</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-primary w-100">가입하기</button>
+    </form>
+</div>
+</body>
+</html>

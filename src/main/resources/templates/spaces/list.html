@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('공간 검색')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h3 class="mb-3">공간 검색</h3>
+
+    <form class="row g-2 mb-4" th:action="@{/spaces}" method="get">
+        <div class="col-md-2"><input class="form-control" name="region" placeholder="지역" th:value="${region}"></div>
+        <div class="col-md-2"><input class="form-control" name="spaceType" placeholder="유형" th:value="${spaceType}"></div>
+        <div class="col-md-3"><input class="form-control" name="keyword" placeholder="이름/설명 검색" th:value="${keyword}"></div>
+        <div class="col-md-2"><input class="form-control" type="number" name="minCapacity" placeholder="최소 인원" min="1" th:value="${minCapacity}"></div>
+        <div class="col-md-2"><input class="form-control" type="number" name="maxPrice" placeholder="최대 시간당 가격" min="0" th:value="${maxPrice}"></div>
+        <div class="col-md-1 d-grid"><button class="btn btn-primary">검색</button></div>
+    </form>
+
+    <p class="text-muted" th:if="${#lists.isEmpty(spaces)}">조건에 맞는 공간이 없습니다.</p>
+
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        <div class="col" th:each="s : ${spaces}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a th:href="@{/spaces/{id}(id=${s.spaceId()})}" th:text="${s.spaceName()}">공간명</a>
+                    </h5>
+                    <p class="card-text mb-1">
+                        <span class="badge bg-secondary" th:text="${s.spaceType()}">유형</span>
+                        <span th:text="${s.region()}">지역</span>
+                    </p>
+                    <p class="card-text mb-1">시간당 <span th:text="${#numbers.formatInteger(s.price(), 3, 'COMMA')}">0</span>원 · 최대 <span th:text="${s.capacity()}">0</span>명</p>
+                    <p class="card-text">평점 <strong th:text="${#numbers.formatDecimal(s.avgRating(), 1, 2)}">0.00</strong> / 5</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

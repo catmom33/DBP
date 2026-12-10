@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('마이페이지')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h3 class="mb-4">마이페이지</h3>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <h5>프로필 수정</h5>
+            <form th:action="@{/mypage/profile}" method="post">
+                <div class="mb-2">
+                    <label class="form-label">닉네임</label>
+                    <input class="form-control" name="nickname" maxlength="50" required
+                           th:value="${session.loginMember.nickname()}">
+                </div>
+                <div class="row mb-3">
+                    <div class="col">
+                        <label class="form-label">나이</label>
+                        <input class="form-control" type="number" name="age" min="1" max="120">
+                    </div>
+                    <div class="col">
+                        <label class="form-label">성별</label>
+                        <select class="form-select" name="gender">
+                            <option value="">선택 안 함</option>
+                            <option value="남">남</option>
+                            <option value="여">여</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary">저장</button>
+            </form>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <h5>선호정보</h5>
+            <ul class="list-group mb-2">
+                <li class="list-group-item d-flex justify-content-between align-items-center"
+                    th:each="p : ${preferences}">
+                    <span><strong th:text="${p.attributeType()}">유형</strong> : <span th:text="${p.attributeValue()}">값</span></span>
+                    <form th:action="@{/mypage/preferences/delete}" method="post">
+                        <input type="hidden" name="attributeType" th:value="${p.attributeType()}">
+                        <input type="hidden" name="attributeValue" th:value="${p.attributeValue()}">
+                        <button class="btn btn-sm btn-outline-danger">삭제</button>
+                    </form>
+                </li>
+                <li class="list-group-item text-muted" th:if="${#lists.isEmpty(preferences)}">등록된 선호정보가 없습니다.</li>
+            </ul>
+            <form class="d-flex gap-2" th:action="@{/mypage/preferences}" method="post">
+                <input class="form-control" name="attributeType" placeholder="항목 (예: 지역, 유형)" required>
+                <input class="form-control" name="attributeValue" placeholder="값 (예: 부산, 스터디룸)" required>
+                <button class="btn btn-outline-primary text-nowrap">추가</button>
+            </form>
+        </div>
+    </div>
+
+    <h5>내가 쓴 리뷰</h5>
+    <p class="text-muted" th:if="${#lists.isEmpty(reviews)}">작성한 리뷰가 없습니다.</p>
+    <div class="list-group mb-4">
+        <div class="list-group-item" th:each="rv : ${reviews}">
+            <div class="d-flex justify-content-between">
+                <a th:href="@{/spaces/{id}(id=${rv.spaceId()})}" th:text="${rv.spaceName()}">공간</a>
+                <span th:text="${'★'.repeat(rv.rating())}">★★★★★</span>
+            </div>
+            <div th:text="${rv.reviewContent()}">내용</div>
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted" th:text="${#temporals.format(rv.createdAt(), 'yyyy-MM-dd')}">날짜</small>
+                <form th:action="@{/reviews/{id}/delete(id=${rv.reviewId()})}" method="post"
+                      onsubmit="return confirm('리뷰를 삭제할까요?');">
+                    <button class="btn btn-sm btn-outline-danger">삭제</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+    <form th:action="@{/mypage/withdraw}" method="post" class="mb-5"
+          onsubmit="return confirm('탈퇴하면 예약·리뷰·즐겨찾기가 모두 삭제됩니다. 계속할까요?');">
+        <button class="btn btn-outline-danger">회원 탈퇴</button>
+    </form>
+</div>
+</body>
+</html>

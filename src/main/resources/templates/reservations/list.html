@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('내 예약')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<div class="container">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h3 class="mb-3">내 예약</h3>
+
+    <p class="text-muted" th:if="${#lists.isEmpty(reservations)}">예약 내역이 없습니다.</p>
+
+    <table class="table align-middle" th:unless="${#lists.isEmpty(reservations)}">
+        <thead>
+        <tr>
+            <th>예약번호</th><th>공간</th><th>이용 시간</th><th>인원</th><th>결제금액</th><th>상태</th><th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${reservations}">
+            <td th:text="${r.reservationId()}">1000</td>
+            <td><a th:href="@{/spaces/{id}(id=${r.spaceId()})}" th:text="${r.spaceName()}">공간</a></td>
+            <td th:text="${#temporals.format(r.startTime(), 'yyyy-MM-dd HH:mm')} + ' ~ ' + ${#temporals.format(r.endTime(), 'HH:mm')}">시간</td>
+            <td th:text="${r.peopleCount()}">2</td>
+            <td th:text="${#numbers.formatInteger(r.paymentAmount(), 3, 'COMMA')} + '원'">0원</td>
+            <td>
+                <span class="badge"
+                      th:classappend="${r.status() == '예약완료'} ? 'bg-primary' : (${r.status() == '이용완료'} ? 'bg-success' : 'bg-secondary')"
+                      th:text="${r.status()}">상태</span>
+            </td>
+            <td class="text-end">
+                <form class="d-inline" th:if="${r.status() == '예약완료'}"
+                      th:action="@{/reservations/{id}/cancel(id=${r.reservationId()})}" method="post"
+                      onsubmit="return confirm('예약을 취소할까요? (이용 24시간 전까지만 가능)');">
+                    <button class="btn btn-sm btn-outline-danger">취소</button>
+                </form>
+                <form class="d-inline" th:if="${r.status() == '예약완료'}"
+                      th:action="@{/reservations/{id}/complete(id=${r.reservationId()})}" method="post">
+                    <button class="btn btn-sm btn-outline-secondary" title="시연용">이용완료 처리(시연용)</button>
+                </form>
+                <a class="btn btn-sm btn-outline-primary"
+                   th:if="${r.status() == '이용완료' and r.reviewId() == null}"
+                   th:href="@{/reviews/new(reservationId=${r.reservationId()})}">리뷰 작성</a>
+                <span class="text-muted" th:if="${r.reviewId() != null}">리뷰 작성 완료</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
